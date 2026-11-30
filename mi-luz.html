@@ -18,7 +18,7 @@
 <link rel="apple-touch-icon" href="icono-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Jost:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --noche:#1C0B2E; --ciruela:#271040; --violeta:#3B1760; --lila:#B98AE6; --lila-suave:#8E6AB3;
@@ -949,6 +949,7 @@ body:has(#mini-snd) #barra-carro-wrap{bottom:calc(136px + env(safe-area-inset-bo
 /* v56: numerología de pareja */
 .np-caja{margin:16px 0;padding:14px;border-radius:16px;border:1px solid rgba(232,160,180,.4);background:linear-gradient(160deg,rgba(232,160,180,.08),rgba(28,11,46,.4))}.np-caja h4{font-family:var(--serif);color:#F3DCA0;font-size:1.3rem;margin:10px 0 4px}
 .np-nums{display:flex;align-items:center;justify-content:center;gap:8px;margin:6px 0;text-align:center;font-variant-numeric:lining-nums}.np-nums>i{font-style:normal;color:#F3DCA0;font-size:1.2rem}.np-nums small{display:block;font-size:.72rem;color:#E8A0B4;line-height:1.2}.np-nums b{font-family:var(--serif);font-size:1.8rem;color:#F1ECF7}.np-par b{color:#F3DCA0;font-size:2.3rem;text-shadow:0 0 14px rgba(243,220,160,.5)}
+.sin-est{display:block;margin-top:4px;font-style:normal;font-size:.88rem;color:var(--bruma)}
 /* v57: velomancia */
 .vm-ints{display:grid;grid-template-columns:1fr 1fr;gap:8px}.vm-int{display:flex;align-items:center;gap:8px;padding:12px;border-radius:14px;border:1px solid rgba(185,138,230,.35);background:rgba(0,0,0,.18);color:inherit;font:inherit;font-size:.92rem;text-align:left;cursor:pointer}.vm-int span{font-size:1.4rem}.vm-int:hover{border-color:#D4AF6A}
 .vm-prep{display:flex;gap:16px;align-items:center;margin:10px 0}.vm-prep small{color:#E8A0B4;font-size:.78rem}.vm-prep h4{font-family:var(--serif);font-size:1.4rem;color:#F3DCA0;margin:2px 0}.vm-prep p{margin:0;font-size:.88rem;color:var(--bruma)}
@@ -2264,7 +2265,7 @@ const PLANETA_SR = {
 };
 
 /* ── Sinastría ── */
-const SIN_PARES = [['Sol', 'Sol', 'Sus esencias'], ['Sol', 'Luna', 'Tu esencia y sus emociones'], ['Luna', 'Sol', 'Tus emociones y su esencia'], ['Luna', 'Luna', 'Sus mundos emocionales'], ['Venus', 'Marte', 'Tu forma de amar y su deseo'], ['Marte', 'Venus', 'Tu deseo y su forma de amar'], ['Mercurio', 'Mercurio', 'Cómo se comunican'], ['Venus', 'Venus', 'Lo que disfrutan juntos']];
+const SIN_PARES = [['Sol', 'Sol', 'Sus esencias'], ['Sol', 'Luna', 'Tu esencia y sus emociones'], ['Luna', 'Sol', 'Tus emociones y su esencia'], ['Luna', 'Luna', 'Sus mundos emocionales'], ['Venus', 'Marte', 'Tu forma de amar y su deseo'], ['Marte', 'Venus', 'Tu deseo y su forma de amar'], ['Mercurio', 'Mercurio', 'Cómo se comunican'], ['Venus', 'Venus', 'Lo que disfrutan en pareja']];
 const SIN_TXT = {
   conj: 'Están en el mismo signo: se reconocen enseguida, se entienden sin palabras. A veces se espejan demasiado.',
   arm: 'Armonía natural: fluye fácil, se potencian y se sienten cómodos juntos.',
@@ -2893,18 +2894,18 @@ function premSinastria(){
   if (!o || !o.fecha) return h;
   const [yy, mm, dd] = o.fecha.split('-'), dm2 = dd + '/' + mm, yo = signosPersona(P.diaMes, P.anioNac, P.horaNac), el = signosPersona(dm2, yy, o.hora);
   const posEl = posiciones(jdNac(dm2, yy, o.hora)), posYo = posiciones(jdNac(P.diaMes, P.anioNac, P.horaNac)), nom = esc(o.nombre || 'tu persona');
-  let pts = 0; const favor = [], cuidar = [], filas = [];
+  let pts = 0; const favor = [], cuidar = [], filas = [], favK = [], cuiK = [];
   SIN_PARES.forEach(([a, b, t]) => { const ca = catAspecto(yo[a], el[b]); pts += { conj: 2, arm: 2, tenso: -1, opos: 1, neutro: 0 }[ca] * (a === 'Venus' && b === 'Marte' || a === 'Marte' && b === 'Venus' || a === 'Sol' && b === 'Luna' || a === 'Luna' && b === 'Sol' ? 1.5 : 1);
-    if (ca === 'arm' || ca === 'conj') favor.push(t.toLowerCase()); if (ca === 'tenso' || ca === 'opos') cuidar.push(t.toLowerCase());
-    filas.push(`<li><b>${{ conj: '☌', arm: '△', tenso: '□', opos: '☍', neutro: '·' }[ca]}</b><div><span>${t}: tu ${a} en ${ZOD[yo[a]]}, su ${b} en ${ZOD[el[b]]}</span>${SIN_TXT[ca]}</div></li>`); });
+    if (ca === 'arm' || ca === 'conj') { favor.push(t.toLowerCase()); favK.push([t, a + '-' + b]); } if (ca === 'tenso' || ca === 'opos') { cuidar.push(t.toLowerCase()); cuiK.push([t, a + '-' + b]); }
+    filas.push(`<li><b>${{ conj: '☌', arm: '△', tenso: '□', opos: '☍', neutro: '·' }[ca]}</b><div><span>${t}: tu ${a} en ${ZOD[yo[a]]}, su ${b} en ${ZOD[el[b]]}</span>${typeof sinDetalle === 'function' ? sinDetalle(a, b, yo[a], el[b], ca, nom) : SIN_TXT[ca]}</div></li>`); });
   const e1 = ELEM_SIGNO[yo.Sol % 4], e2 = ELEM_SIGNO[el.Sol % 4], compat = e1 === e2 || [e1, e2].sort().join() === 'Aire,Fuego' || [e1, e2].sort().join() === 'Agua,Tierra'; pts += compat ? 2 : 0;
   const n1 = numerologia(P.diaMes, P.anioNac, '').camino, n2 = numerologia(dm2, yy, '').camino, r = x => x > 9 ? reducirNum(x, false) : x, g = x => [1, 5, 7].includes(r(x)) ? 0 : [2, 4, 8].includes(r(x)) ? 1 : 2; pts += r(n1) === r(n2) || g(n1) === g(n2) ? 2 : 0;
   const c1 = chinoDe(P.diaMes, P.anioNac), c2 = chinoDe(dm2, yy), rc = relChina(CHINO.indexOf(c1.an), CHINO.indexOf(c2.an)); pts += { mismo: 1, aliado: 3, amigo: 3, choque: -1, dano: 0, neutro: 1 }[rc];
   const pct = Math.max(52, Math.min(97, Math.round(62 + pts * 2.6))), nivel = pct >= 85 ? 'muy alta' : pct >= 72 ? 'alta' : 'con desafíos que hacen crecer';
   h += `<div class="sr-cab"><small>Vos y ${nom}</small><h4>${ZOD[yo.Sol]} + ${ZOD[el.Sol]}</h4></div><div class="sin-pct"><b>${pct}%</b><span>de afinidad</span></div>`;
-  h += `<p class="sub">✨ En resumen</p><p>Una conexión ${nivel}. ${favor.length ? 'Lo que más los une: ' + favor.slice(0, 2).join(' y ') + '.' : ''} ${cuidar.length ? 'Lo que más trabajo les pide: ' + cuidar.slice(0, 2).join(' y ') + '.' : ''} ${compat ? 'Sus elementos (' + e1 + ' y ' + e2 + ') se alimentan.' : 'Sus elementos (' + e1 + ' y ' + e2 + ') son distintos: se complementan si respetan sus tiempos.'}</p>`;
-  if (favor.length) h += `<p class="sub">💚 Donde se favorecen</p><ul>${favor.map(x => `<li>${x.charAt(0).toUpperCase() + x.slice(1)}</li>`).join('')}</ul>`;
-  if (cuidar.length) h += `<p class="sub">⚠️ Puntos a tener en cuenta</p><ul>${cuidar.map(x => `<li>${x.charAt(0).toUpperCase() + x.slice(1)}: hablen las diferencias antes de que se acumulen.</li>`).join('')}</ul>`;
+  h += `<p class="sub">✨ En resumen</p><p>Una conexión ${nivel}. ${favor.length ? 'Lo que más suma en el vínculo: ' + favor.slice(0, 2).join(' y ') + '.' : ''} ${cuidar.length ? 'Lo que más trabajo pide: ' + cuidar.slice(0, 2).join(' y ') + '.' : ''} ${compat ? 'Sus elementos (' + e1 + ' y ' + e2 + ') se alimentan.' : 'Sus elementos (' + e1 + ' y ' + e2 + ') son distintos: se complementan si respetan sus tiempos.'}</p>`;
+  if (favor.length) h += `<p class="sub">💚 Donde se favorecen</p><ul>${favK.map(([t, k]) => `<li><b>${t}:</b> ${sinNom(SIN_FAVOR[k] || '', nom)}</li>`).join('')}</ul>`;
+  if (cuidar.length) h += `<p class="sub">⚠️ Puntos a tener en cuenta</p><ul>${cuiK.map(([t, k]) => `<li><b>${t}:</b> ${sinNom(SIN_CUIDAR[k] || 'hablen las diferencias antes de que se acumulen.', nom)}</li>`).join('')}</ul>`;
   h += `<p class="sub">🔮 Cómo entender a ${nom}</p><p>Su Luna está en ${ZOD[el.Luna]}. ${SIN_ENTENDER[el.Luna]}</p>
     <p class="sub">🎁 Qué le puede gustar</p><p>Con Venus en ${ZOD[el.Venus]}, le enamoran ${SIN_GUSTOS[el.Venus]}.</p>
     <p class="sub">🥂 Salidas ideales</p><p>${SIN_SALIDAS[ELEM_SIGNO[el.Venus % 4]].charAt(0).toUpperCase() + SIN_SALIDAS[ELEM_SIGNO[el.Venus % 4]].slice(1)}.</p>
@@ -2914,7 +2915,7 @@ function premSinastria(){
   const txtEv = e => { const obj = e.o === 'VenusYo' ? 'tu Venus' : 'su ' + e.o, rol = e.o === 'VenusYo' ? 'tu forma de amar' : ROL_PAREJA[e.o]; return `<li><b>${e.f.getDate()}</b><div><span>${e.t} en ${e.nom} con ${obj}</span>${e.t} trae ${TRAE[e.t]} y ${TONO[e.cls][0]} ${rol}. ${e.cls === 'tenso' ? 'Mejor evitar discusiones ese día.' : 'Buen momento para un plan juntos.'}</div></li>`; };
   const buenos = [...new Set(ev.filter(e => e.cls !== 'tenso' && (e.t === 'Venus' || e.t === 'Júpiter')).map(e => e.f.getDate()))];
   h += `<p class="sub">📅 Predicciones de ${MESES[hoy.getMonth()]}</p>${ev.length ? '<ul class="num-lista eventos">' + ev.slice().sort((a, b) => b.peso - a.peso).slice(0, 6).sort((a, b) => a.f - b.f).map(txtEv).join('') + '</ul>' : '<p>Un mes tranquilo para el vínculo: ideal para la rutina compartida.</p>'}
-    ${buenos.length ? `<p><span class="si">Mejores días para salir juntos:</span> ${buenos.slice(0, 4).join(', ')} de ${MESES[hoy.getMonth()]}.</p>` : ''}${retrogrado('Venus', jdDe(new Date(hoy.getFullYear(), hoy.getMonth(), 15))) ? '<p class="ag-ayuda">Venus está retrógrada este mes: tiempo de revisar el vínculo más que de dar grandes pasos.</p>' : ''}`;
+    ${buenos.length ? `<p><span class="si">Mejores días para compartir una salida:</span> ${buenos.slice(0, 4).join(', ')} de ${MESES[hoy.getMonth()]}.</p>` : ''}${retrogrado('Venus', jdDe(new Date(hoy.getFullYear(), hoy.getMonth(), 15))) ? '<p class="ag-ayuda">Venus está retrógrada este mes: tiempo de revisar el vínculo más que de dar grandes pasos.</p>' : ''}`;
   h += `<p class="sub">El detalle de sus cartas</p><ul class="num-lista">${filas.join('')}
     <li><b>🔢</b><div><span>Numerología: camino ${n1} y ${n2}</span>${r(n1) === r(n2) ? 'El mismo número: se entienden profundamente, aunque pueden potenciar los mismos defectos.' : g(n1) === g(n2) ? 'Números de la misma familia: hay afinidad natural.' : 'Números distintos: se enseñan mutuamente lo que al otro le falta.'}</div></li>
     <li><b>🏮</b><div><span>Horóscopo chino: ${c1.an.a} y ${c2.an.a}</span>${{ mismo: 'Mismo animal: se reconocen, aunque pueden chocar por parecerse.', aliado: 'Son aliados: una de las mejores combinaciones.', amigo: 'Amigos secretos: se protegen y se sostienen.', choque: 'Animales opuestos: mucha atracción y mucho aprendizaje.', dano: 'Relación de roce: cuiden los malentendidos.', neutro: 'Combinación neutra: depende de lo que construyan.' }[rc]}</div></li></ul>`;
@@ -8965,6 +8966,140 @@ PREM_FN.velomancia = () => premVelomancia();
     } catch (e) { console.error(e); return h; }
   };
 })();
+
+/* ───── v58: abrir más rápido ───── */
+// 1) Se muestra al instante lo último guardado y se actualiza por detrás (si no cambió nada, no se vuelve a dibujar)
+let RAPIDO = null;
+const firmaP = o => { try { const x = Object.assign({}, o); delete x._guardado; delete x._codigo; return JSON.stringify(x); } catch (e) { return String(Math.random()); } };
+(function(){
+  const _c = cargar; let primera = true;
+  cargar = async function(){
+    if (!primera || !CODIGO || !navigator.onLine) return _c.apply(this, arguments);
+    primera = false;
+    let c = null; try { c = JSON.parse(localStorage.getItem(CACHE_P) || 'null'); } catch (e) {}
+    if (!c || !c.ok || c._codigo !== CODIGO || Date.now() - (c._guardado || 0) > 20 * 864e5) return _c.apply(this, arguments);
+    try {
+      P = c; P.arcano = completar(P.arcano); P.anual = completar(P.anual);
+      ['encuentros', 'productos', 'pedidos', 'promos', 'paraOpinar'].forEach(k => { P[k] = P[k] || []; });
+      RAPIDO = { f0: firmaP(P) };
+      pintar(); $('estado').classList.add('oculto'); $('portal').classList.remove('oculto');
+      setTimeout(() => { try { if (RAPIDO) pintarAgenda(); } catch (e) {} }, 0);
+    } catch (e) { console.error(e); RAPIDO = null; return _c.apply(this, arguments); }
+    const _err = error; error = msg => console.warn('No se pudo actualizar, queda lo guardado:', msg);
+    try { await _c.apply(this, arguments); } finally { error = _err; RAPIDO = null; }
+  };
+  const _p = pintar;
+  pintar = function(){
+    if (RAPIDO && RAPIDO.f0 && !RAPIDO.listo && P && P !== RAPIDO.cache) {
+      // es la actualización que llegó por detrás
+      RAPIDO.listo = true;
+      if (firmaP(P) === RAPIDO.f0) { RAPIDO.igual = true; return; }
+      const y = window.scrollY, r = _p.apply(this, arguments); window.scrollTo(0, y); return r;
+    }
+    return _p.apply(this, arguments);
+  };
+  const _pa = pintarAgenda;
+  pintarAgenda = function(){ if (RAPIDO && RAPIDO.igual) return; return _pa.apply(this, arguments); };
+})();
+// marca cuál es el P guardado para distinguirlo del que llega nuevo
+(function(){ const _p = pintar; pintar = function(){ if (RAPIDO && !RAPIDO.cache) RAPIDO.cache = P; return _p.apply(this, arguments); }; })();
+
+// 2) La luna fuera de curso del mes se calcula una sola vez y queda guardada
+(function(){
+  const _l = lunaFueraDeCurso, MEM = {};
+  lunaFueraDeCurso = function(desde, hasta){
+    const k = 'luzguia_voc_' + (+desde) + '_' + (+hasta);
+    if (MEM[k]) return MEM[k];
+    try { const c = JSON.parse(localStorage.getItem(k) || 'null'); if (Array.isArray(c)) return MEM[k] = c.map(v => ({ desde: new Date(v[0]), hasta: new Date(v[1]) })); } catch (e) {}
+    const r = _l.apply(this, arguments); MEM[k] = r;
+    try {
+      Object.keys(localStorage).filter(x => /^luzguia_voc_/.test(x) && x !== k).slice(0, -2).forEach(x => localStorage.removeItem(x));
+      localStorage.setItem(k, JSON.stringify(r.map(v => [+v.desde, +v.hasta])));
+    } catch (e) {}
+    return r;
+  };
+})();
+
+// 3) Las tarjetas animadas se preparan recién cuando están por verse
+function cuandoVisible(sel, fn){
+  const io = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); fn(); } }), { rootMargin: '250px' }) : null;
+  return function(){ if (!io) return fn(); document.querySelectorAll(sel).forEach(cv => { if (cv.dataset.obs) return; cv.dataset.obs = '1'; io.observe(cv); }); };
+}
+(function(){
+  const s = sjActivarVivo; sjActivarVivo = cuandoVisible('canvas[data-sjvivo]:not([data-on])', s);
+  const h = hdActivarVivo; hdActivarVivo = cuandoVisible('canvas[data-hdvivo]:not([data-on])', h);
+  const e = escActivar; escActivar = cuandoVisible('canvas[data-escena]:not([data-on])', e);
+})();
+
+/* ───── v59: sinastría con textos propios para cada combinación (sin frases repetidas) ───── */
+const SIN_DET = {
+  'Sol-Sol': {
+    conj: 'Tienen la misma esencia: se miran y se reconocen. Comparten metas, ritmos y forma de ver la vida, y eso da una complicidad enorme. El riesgo es competir por el mismo lugar o potenciar los mismos defectos: cuando a una persona se le va la mano, a la otra también.',
+    arm: 'Sus identidades se apoyan: lo que cada persona quiere para su vida no compite con lo de la otra, y se admiran. Es una base muy linda para proyectos compartidos, porque se empujan a ser su mejor versión.',
+    tenso: 'Tienen formas muy distintas de encarar la vida, y a veces se siente como un choque de voluntades: decisiones, tiempos, prioridades. Bien llevado, cada persona aprende a ver la vida desde otro ángulo.',
+    opos: 'Son dos caras de la misma moneda: lo que a una persona le sobra, a la otra le falta. Se atraen justamente por eso y, en conjunto, forman algo más completo. El desafío es no tironear cada quien para su lado.',
+    neutro: 'Sus esencias no se rozan demasiado: cada persona tiene su mundo y su forma de brillar. Eso da libertad, y el vínculo crece cuando inventan metas en común.' },
+  'Sol-Luna': {
+    conj: 'Tu forma de ser le da exactamente lo que su corazón necesita: con vos, {nom} se siente en casa. Es uno de los aspectos más buscados en una pareja, porque une lo que sos con lo que la otra persona siente.',
+    arm: 'Tu manera de ser calma y contiene las emociones de {nom}. Cuando estás bien, se nota en su ánimo, y te busca cuando necesita sentir seguridad.',
+    tenso: 'Lo que vos hacés con naturalidad a veces le toca fibras sensibles a {nom}: puede sentir que no registrás lo que le pasa. Preguntar "¿cómo te sentís?" en vez de suponer cambia muchísimo.',
+    opos: 'Tu esencia y sus emociones se miran de frente: hay fascinación y también momentos en que parecen hablar idiomas distintos. Cuando se encuentran, se completan: vos aportás dirección y {nom} aporta sensibilidad.',
+    neutro: 'Tu esencia y su mundo emocional van por carriles distintos: no se lastiman, pero tampoco se adivinan. Ayuda mucho poner en palabras lo que cada persona necesita.' },
+  'Luna-Sol': {
+    conj: 'Con {nom} te sentís en casa: su forma de ser le da a tu corazón justo lo que necesita. Es de esas combinaciones que dan paz y ganas de quedarse.',
+    arm: 'La forma de ser de {nom} te da calma y seguridad emocional. Al lado de su energía, tus emociones se ordenan y te sentís en compañía, aun en los días difíciles.',
+    tenso: 'Algunas actitudes de {nom}, aunque no tengan mala intención, te tocan puntos sensibles. Contale lo que te pasa sin esperar que lo adivine: no es para herirte, es su forma de ser.',
+    opos: 'Lo que {nom} es te atrae y a la vez te descoloca: sus prioridades no siempre coinciden con lo que vos sentís. Si se escuchan, su firmeza le da forma a tu sensibilidad.',
+    neutro: 'Su forma de ser y tus emociones conviven sin grandes choques ni gran fusión. Te va a hacer bien contarle lo que necesitás, en vez de esperar que lo note.' },
+  'Luna-Luna': {
+    conj: 'Sienten parecido: se emocionan con las mismas cosas, tienen hábitos y necesidades similares, y la convivencia les sale natural. Ojo: cuando ambas personas están mal al mismo tiempo, nadie sostiene a nadie.',
+    arm: 'Sus necesidades emocionales encajan: la forma de cuidar de cada persona es justo como la otra quiere que la cuiden. Es una gran señal para la vida cotidiana, la casa y la familia.',
+    tenso: 'Procesan las emociones de formas muy distintas: una persona necesita hablar ya y la otra necesita espacio (o al revés). No es falta de amor, es otro ritmo. Acuerden cómo pedir lo que necesitan cuando algo duele.',
+    opos: 'Sus mundos emocionales son opuestos y complementarios: lo que a una persona la desborda, a la otra le da calma. Pueden enseñarse mucho si no se juzgan.',
+    neutro: 'Sienten distinto, sin chocar: cada persona tiene su manera de recargarse. Funciona bien si respetan esos espacios y después se cuentan cómo les fue.' },
+  'Venus-Marte': {
+    conj: 'Química directa: lo que vos ofrecés en el amor es justo lo que despierta su deseo. Es uno de los indicadores de atracción más fuertes de una sinastría.',
+    arm: 'Hay atracción fluida y sin vueltas: tu manera de seducir y de dar cariño enciende su deseo de forma natural, sin forzar nada.',
+    tenso: 'La atracción es intensa pero con fricción: a veces tu forma de amar y su forma de desear van a distinto tiempo. Esa tensión también es chispa; cuiden que no se vuelva pelea.',
+    opos: 'Atracción magnética, de esas que se notan en el aire: se buscan y se provocan. El aprendizaje es equilibrar el dar y el recibir.',
+    neutro: 'La atracción no es lo primero que se destaca entre ustedes: se construye con el tiempo, la confianza y los detalles.' },
+  'Marte-Venus': {
+    conj: 'Tu deseo se enciende con su forma de amar: lo que {nom} da en el amor te atrae de manera casi irresistible.',
+    arm: 'Lo que deseás y lo que {nom} ofrece en el amor coinciden: la seducción fluye y se siente natural, sin juegos raros.',
+    tenso: 'Te atrae muchísimo su forma de amar, pero a veces tu impulso va más rápido (o más directo) que su ritmo. La pasión crece cuando no hay presión.',
+    opos: 'Hay un imán entre tu deseo y su manera de amar: se atraen por lo distinto. Equilibren la iniciativa para que no sea siempre la misma persona la que busca.',
+    neutro: 'Tu deseo y su forma de amar no se cruzan de entrada: la química aparece cuando se conocen de verdad y crean sus propios códigos.' },
+  'Mercurio-Mercurio': {
+    conj: 'Piensan parecido: terminan las frases de la otra persona, se ríen de lo mismo y pueden hablar horas. Ojo con dar por hecho que la otra persona piensa igual en todo.',
+    arm: 'Se entienden con facilidad: las charlas fluyen, se dan buenas ideas y pueden resolver problemas conversando. Una gran herramienta para cualquier vínculo.',
+    tenso: 'Piensan y hablan distinto: lo que para una persona es claro, a la otra le suena brusco o confuso. En las discusiones, bajen la velocidad y pregunten "¿qué quisiste decir?" antes de reaccionar.',
+    opos: 'Tienen puntos de vista opuestos, y eso puede volver las charlas apasionantes... o interminables. Si se escuchan de verdad, cada persona amplía su mirada.',
+    neutro: 'Cada persona tiene su forma de pensar y de decir las cosas: no chocan, pero conviene decir todo con claridad, sin suponer.' },
+  'Venus-Venus': {
+    conj: 'Les gustan las mismas cosas: los mismos planes, la misma estética, la misma forma de demostrar cariño. Disfrutar en pareja les sale solo.',
+    arm: 'Sus gustos se combinan bien: encuentran fácil planes que disfrutan ambas personas y valoran el cariño de forma parecida.',
+    tenso: 'Tienen gustos y formas de demostrar cariño muy distintos: lo que para una persona es un mimo, para la otra pasa desapercibido. Aprendan el "idioma del amor" de la otra persona.',
+    opos: 'Les atrae lo que la otra persona disfruta justamente porque es diferente: cada quien le abre a la otra parte la puerta a placeres nuevos.',
+    neutro: 'Sus gustos no coinciden mucho, pero tampoco se pelean: van a disfrutar más si se turnan para elegir los planes.' }
+};
+const SIN_FAVOR = {
+  'Sol-Sol': 'se admiran y se impulsan en sus proyectos personales.', 'Sol-Luna': 'tu presencia le da seguridad emocional a {nom}.', 'Luna-Sol': 'al lado de {nom}, tus emociones encuentran calma.',
+  'Luna-Luna': 'la convivencia y la vida cotidiana fluyen sin esfuerzo.', 'Venus-Marte': 'lo que ofrecés en el amor despierta su deseo.', 'Marte-Venus': 'su forma de amar enciende tu deseo.',
+  'Mercurio-Mercurio': 'pueden resolver casi todo hablando.', 'Venus-Venus': 'coinciden en los planes, los gustos y la forma de mimarse.'
+};
+const SIN_CUIDAR = {
+  'Sol-Sol': 'repartan el protagonismo, para que cada persona tenga su espacio para brillar sin competir.', 'Sol-Luna': 'antes de decidir algo importante, preguntale a {nom} cómo lo siente.',
+  'Luna-Sol': 'decí lo que necesitás en voz alta: {nom} no siempre registra lo que te pasa.', 'Luna-Luna': 'acuerden una señal para cuando alguien necesita espacio y otra para cuando necesita un abrazo.',
+  'Venus-Marte': 'cuiden los tiempos en la intimidad y hablen de lo que les gusta sin vergüenza.', 'Marte-Venus': 'bajá la intensidad cuando notes que {nom} necesita más ternura que impulso.',
+  'Mercurio-Mercurio': 'en las discusiones, primero repetí lo que entendiste y después respondé.', 'Venus-Venus': 'una vez por semana, prueben el plan favorito de la otra persona.'
+};
+const SIN_EST2 = ['con impulso y franqueza', 'con calma, constancia y sensualidad', 'con curiosidad y ligereza', 'con ternura y necesidad de cuidado', 'con calidez, orgullo y generosidad', 'con detalle, prudencia y ganas de ayudar', 'con armonía, encanto y diplomacia', 'con intensidad y profundidad', 'con entusiasmo y libertad', 'con seriedad, compromiso y paciencia', 'con independencia y originalidad', 'con sensibilidad, empatía e imaginación'];
+const SIN_VERBO = { Sol: ['brillás', 'brilla'], Luna: ['sentís', 'siente'], Venus: ['amás', 'ama'], Marte: ['deseás', 'desea'], Mercurio: ['pensás', 'piensa'] };
+const sinNom = (t, nom) => String(t).replace(/\{nom\}/g, nom);
+function sinDetalle(a, b, sa, sb, ca, nom){
+  const k = a + '-' + b, base = (SIN_DET[k] || {})[ca] || '';
+  return `${sinNom(base, nom)} <i class="sin-est">Vos ${SIN_VERBO[a][0]} ${SIN_EST2[sa]} (${a} en ${ZOD[sa]}); ${nom} ${SIN_VERBO[b][1]} ${SIN_EST2[sb]} (${b} en ${ZOD[sb]}).</i>`;
+}
 
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 cargar();
