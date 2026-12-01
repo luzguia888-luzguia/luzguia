@@ -9101,6 +9101,35 @@ function sinDetalle(a, b, sa, sb, ca, nom){
   return `${sinNom(base, nom)} <i class="sin-est">Vos ${SIN_VERBO[a][0]} ${SIN_EST2[sa]} (${a} en ${ZOD[sa]}); ${nom} ${SIN_VERBO[b][1]} ${SIN_EST2[sb]} (${b} en ${ZOD[sb]}).</i>`;
 }
 
+/* ───── v60: en diciembre, gorritos navideños y pinitos (y se apaga el polvo dorado que sube) ───── */
+const NV_GORRO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 58"><defs><linearGradient id="r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8394F"/><stop offset="1" stop-color="#9E1830"/></linearGradient></defs><path d="M8 44 C12 22 28 6 48 7 C57 8 61 16 58 25 C54 19 47 17 42 21 C36 27 35 36 36 44 Z" fill="url(#r)"/><path d="M20 30 C26 18 36 12 46 11" stroke="rgba(255,255,255,.25)" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="3" y="40" width="42" height="13" rx="6.5" fill="#FBF6EC"/><rect x="3" y="40" width="42" height="5" rx="2.5" fill="#fff"/><circle cx="58" cy="27" r="7.5" fill="#FBF6EC"/><circle cx="56" cy="25" r="2.5" fill="#fff"/></svg>');
+const NV_PINO = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 30"><path d="M12 4 L19 12 H15.5 L21 19 H16.5 L22.5 26 H1.5 L7.5 19 H3 L8.5 12 H5 Z" fill="#2E7A4E"/><path d="M12 4 L5 12 H8.5 L3 19 H7.5 L1.5 26 H12 Z" fill="#256A44"/><rect x="10.5" y="26" width="3" height="3.5" rx="1" fill="#7a5238"/><circle cx="9" cy="16" r="1.3" fill="#F3DCA0"/><circle cx="15" cy="21" r="1.3" fill="#E8A0B4"/><circle cx="13.5" cy="12.5" r="1.1" fill="#E8A0B4"/><circle cx="8" cy="23" r="1.2" fill="#B98AE6"/><path d="M12 0.3 L13 2.6 L15.4 2.8 L13.6 4.3 L14.2 6.6 L12 5.3 L9.8 6.6 L10.4 4.3 L8.6 2.8 L11 2.6 Z" fill="#FFD86B"/></svg>');
+(function(){
+  const st = document.createElement('style');
+  st.textContent = `body.navidad .polvo{display:none}
+    body.navidad #portal h3::after{content:"";display:inline-block;width:.72em;height:.9em;margin-left:.35em;vertical-align:-.04em;background:url("${NV_PINO}") no-repeat center/contain}
+    .nv-logo{position:relative;display:inline-flex}.nv-logo img{display:block}
+    .nv-gorro{position:absolute;pointer-events:none;width:44px;height:40px;background:url("${NV_GORRO}") no-repeat center/contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));z-index:2}
+    .nv-logo .nv-gorro{width:30px;height:27px;top:-15px;left:-9px;transform:rotate(-18deg)}
+    .nv-gorro.izq{top:-20px;left:-12px;transform:rotate(-22deg)}.nv-gorro.der{top:-20px;right:-12px;transform:scaleX(-1) rotate(-22deg)}
+    @media (max-width:759px){body.navidad .nav-tabs::before{content:"";position:absolute;left:0;right:0;top:-6px;height:9px;pointer-events:none;background:radial-gradient(circle at 7px 9px,rgba(255,255,255,.92) 6px,transparent 6.6px) repeat-x;background-size:13px 9px;filter:drop-shadow(0 -1px 2px rgba(255,255,255,.25))}}`;
+  document.head.appendChild(st);
+})();
+function nvGorros(){
+  const on = document.body.classList.contains('navidad');
+  document.querySelectorAll('#portal .nv-gorro:not(.nv-fijo)').forEach(x => x.remove());
+  const m = document.querySelector('#portal .marca > img');
+  if (on && m) { const w = document.createElement('span'); w.className = 'nv-logo'; m.replaceWith(w); w.appendChild(m); w.insertAdjacentHTML('beforeend', '<i class="nv-gorro nv-fijo" aria-hidden="true"></i>'); }
+  if (!on) { document.querySelectorAll('#portal .nv-fijo').forEach(x => x.remove()); document.querySelectorAll('#portal .nv-logo').forEach(w => w.replaceWith(...w.childNodes)); return; }
+  ['.pasos', '.clima', '.tirada', '.energia-hoy', '.anual', '.cp-gratis', '.num-caja', '.vm-hoy', '.fm-caja'].forEach((sel, i) => {
+    const el = document.querySelector('#portal ' + sel); if (!el) return;
+    const cs = getComputedStyle(el); if (cs.overflow === 'hidden' || cs.overflowX === 'hidden') return;
+    if (cs.position === 'static') el.style.position = 'relative';
+    el.insertAdjacentHTML('afterbegin', `<i class="nv-gorro ${i % 2 ? 'der' : 'izq'}" aria-hidden="true"></i>`);
+  });
+}
+(function(){ const _p = pintar; pintar = function(){ const r = _p.apply(this, arguments); try { nvGorros(); clearTimeout(nvGorros.t); nvGorros.t = setTimeout(() => { try { nvGorros(); } catch (e) {} }, 2500); } catch (e) { console.error(e); } return r; }; })();
+
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 cargar();
 </script>
