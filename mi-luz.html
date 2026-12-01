@@ -9239,6 +9239,49 @@ document.addEventListener('click', e => {
   };
 })();
 
+/* ───── v62: compartir la sorpresa del Calendario de Adviento ───── */
+function advEscena(d, fondo, regalo, carta, nombre){
+  const [ic, tit, x] = ADV[d - 1], esCarta = x === 'carta', n = esCarta ? advCarta(d) : 0;
+  const txt = esCarta ? (ARC[n].luz.charAt(0).toUpperCase() + ARC[n].luz.slice(1) + '. ' + ARC[n].a[d % ARC[n].a.length]) : x;
+  const rnd = sjRand(d * 31 + 7), spr = sjBrillo('rgba(255,236,190,1)'), mot = Array.from({ length: 70 }, () => ({ x: rnd(), y: rnd(), v: .3 + rnd() * .8, f: rnd() * 6.28, z: .4 + rnd() }));
+  const chispas = Array.from({ length: 40 }, () => ({ a: rnd() * 6.28, v: .5 + rnd(), z: .5 + rnd() }));
+  return function(c, W, H, t){
+    const s = W / 1080, pul = .5 + .5 * Math.sin(t * 1.6);
+    c.fillStyle = '#120a1e'; c.fillRect(0, 0, W, H);
+    if (fondo) { const k = 1.1 + .05 * Math.sin(t * .25), e = Math.max(W / fondo.width, H / fondo.height) * k; c.drawImage(fondo, (W - fondo.width * e) / 2, (H - fondo.height * e) / 2, fondo.width * e, fondo.height * e); }
+    const v = c.createLinearGradient(0, 0, 0, H); v.addColorStop(0, 'rgba(18,8,32,.75)'); v.addColorStop(.4, 'rgba(18,8,32,.45)'); v.addColorStop(1, 'rgba(12,5,22,.92)'); c.fillStyle = v; c.fillRect(0, 0, W, H);
+    // nieve y brillos que caen
+    c.save(); mot.forEach(p => { const y = ((p.y + t * p.v * .025) % 1) * H, x = p.x * W + Math.sin(t * .7 + p.f) * 24 * s, z = (6 + 16 * p.z) * s; c.globalAlpha = .35 + .5 * Math.abs(Math.sin(t * 1.2 * p.v + p.f)); if (p.z > 1) { c.globalCompositeOperation = 'lighter'; c.drawImage(spr, x - z, y - z, z * 2, z * 2); c.globalCompositeOperation = 'source-over'; } else { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, z / 5, 0, 6.283); c.fill(); } }); c.restore(); c.globalAlpha = 1;
+    c.textAlign = 'center';
+    c.fillStyle = '#9BE3C4'; c.font = `500 ${30 * s}px Jost, sans-serif`; c.letterSpacing = 8 * s + 'px'; c.fillText('CALENDARIO DE ADVIENTO', W / 2, 150 * s); c.letterSpacing = '0px';
+    c.fillStyle = '#F3DCA0'; c.font = `600 ${92 * s}px "Cormorant Garamond", serif`; c.shadowColor = 'rgba(0,0,0,.7)'; c.shadowBlur = 16 * s; c.fillText('Día ' + d, W / 2, 255 * s); c.shadowBlur = 0;
+    if (nombre) { c.fillStyle = '#FFF4DA'; c.font = `${70 * s}px "Great Vibes", cursive`; c.fillText('Mi sorpresa, ' + nombre, W / 2, 345 * s); }
+    // el regalo se abre (0,6 a 1,8 s) y aparece la sorpresa
+    const ab = Math.min(1, Math.max(0, (t - .6) / 1.2)), cy = 820 * s;
+    if (ab < 1 && regalo) { const sc = 1 + .04 * Math.sin(t * 9) * (1 - ab), w0 = 420 * s * sc, h0 = w0 * regalo.height / regalo.width; c.globalAlpha = 1 - ab; c.drawImage(regalo, W / 2 - w0 / 2, cy - h0 / 2 - ab * 120 * s, w0, h0); c.globalAlpha = 1; }
+    if (ab > .3) { const k = Math.min(1, (ab - .3) / .7); c.save(); c.globalCompositeOperation = 'lighter'; chispas.forEach(p => { const r = (60 + 380 * k * p.v) * s, z = 26 * p.z * s * (1.2 - k * .6); c.globalAlpha = (1 - k) * .9 + .1; c.drawImage(spr, W / 2 + Math.cos(p.a) * r - z, cy + Math.sin(p.a) * r - z, z * 2, z * 2); }); c.restore(); c.globalAlpha = 1; }
+    if (ab >= 1 || t > 1.6) {
+      const a = Math.min(1, (t - 1.6) / .7); c.globalAlpha = Math.max(0, a);
+      const gl = c.createRadialGradient(W / 2, cy, 0, W / 2, cy, 420 * s); gl.addColorStop(0, `rgba(243,220,160,${.2 + .1 * pul})`); gl.addColorStop(1, 'rgba(243,220,160,0)'); c.fillStyle = gl; c.fillRect(0, cy - 450 * s, W, 900 * s);
+      let yt;
+      if (esCarta) { const cw = 330 * s, ch = cw * 1.72; c.shadowColor = '#F3DCA0'; c.shadowBlur = (18 + 14 * pul) * s; ttRect(c, W / 2 - cw / 2, cy - ch / 2, cw, ch, 18 * s); c.fillStyle = '#1c0b2e'; c.fill(); c.shadowBlur = 0; c.save(); ttRect(c, W / 2 - cw / 2 + 6 * s, cy - ch / 2 + 6 * s, cw - 12 * s, ch - 12 * s, 14 * s); c.clip(); if (carta) { const e = Math.max((cw - 12 * s) / carta.width, (ch - 12 * s) / carta.height); c.drawImage(carta, W / 2 - carta.width * e / 2, cy - carta.height * e / 2, carta.width * e, carta.height * e); } c.restore(); ttRect(c, W / 2 - cw / 2, cy - ch / 2, cw, ch, 18 * s); c.strokeStyle = '#F3DCA0'; c.lineWidth = 3 * s; c.stroke(); yt = cy + ch / 2 + 90 * s; }
+      else { c.font = `${190 * s}px serif`; c.textBaseline = 'middle'; c.fillText(ic, W / 2, cy - 40 * s); c.textBaseline = 'alphabetic'; yt = cy + 150 * s; }
+      c.fillStyle = '#F3DCA0'; c.font = `600 ${62 * s}px "Cormorant Garamond", serif`; c.shadowColor = 'rgba(0,0,0,.8)'; c.shadowBlur = 14 * s; sjLineas(c, esCarta ? tit + ': ' + NOM[n] : tit, 900 * s).slice(0, 2).forEach((l, j) => c.fillText(l, W / 2, yt + j * 66 * s)); c.shadowBlur = 0;
+      const y2 = yt + (sjLineas(c, esCarta ? tit + ': ' + NOM[n] : tit, 900 * s).length > 1 ? 140 : 80) * s;
+      c.fillStyle = '#F1ECF7'; c.font = `400 ${40 * s}px Jost, sans-serif`; sjLineas(c, txt, 880 * s).slice(0, 6).forEach((l, j) => c.fillText(l, W / 2, y2 + j * 54 * s));
+      c.globalAlpha = 1;
+    }
+    c.fillStyle = 'rgba(243,220,160,.9)'; c.font = `500 ${28 * s}px Jost, sans-serif`; c.letterSpacing = 4 * s + 'px'; c.fillText('ABRÍ TU CAJITA EN MI LUZ · LUZ GUÍA', W / 2, 1790 * s); c.letterSpacing = '0px';
+    c.fillStyle = 'rgba(241,236,247,.7)'; c.font = `400 ${26 * s}px Jost, sans-serif`; c.fillText('luzguia.com.ar', W / 2, 1835 * s);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-advshare]'); if (!b) return; const d = +b.dataset.advshare;
+  compartirEscena(b, async () => { const n = ADV[d - 1][2] === 'carta' ? advCarta(d) : 0; const [fondo, regalo, carta] = await Promise.all([imgCon(['fondo-cielo.jpg', 'fondo-luna.jpg']), imgCon([NV_REGALO]), n ? imgCon([cartaSrc(n)]) : Promise.resolve(null), sjFuentes()]); return { dib: advEscena(d, fondo, regalo, carta, sjNombre()), tImg: 4 }; },
+    'adviento-dia-' + d + '-luz-guia', `🎁 Día ${d} de mi Calendario de Adviento en Mi Luz: ${ADV[d - 1][1]} ✨ · Luz Guía`, 'Adviento');
+});
+(function(){ const _c = advContenido; advContenido = function(d){ const h = _c(d); return h.replace(/<\/div>$/, `<p class="fila-comp" style="margin:10px 0 0"><button class="btn-sec comp" type="button" data-advshare="${d}">✨ Compartir mi sorpresa (video o imagen)</button></p></div>`); }; })();
+
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 cargar();
 </script>
