@@ -963,6 +963,7 @@ body:has(#mini-snd) #barra-carro-wrap{bottom:calc(136px + env(safe-area-inset-bo
 .vm-colores{list-style:none;padding:0;margin:8px 0;display:grid;gap:6px}.vm-colores li{display:flex;gap:10px;align-items:center}.vm-colores i{width:14px;height:34px;border-radius:4px;flex:none;box-shadow:0 0 10px rgba(255,255,255,.15)}.vm-colores b{display:block;font-size:.92rem}.vm-colores span{font-size:.85rem;color:var(--bruma)}
 .vm-hoy{margin:14px 0;padding:12px 14px;border-radius:16px;border:1px solid rgba(255,190,110,.4);background:linear-gradient(160deg,rgba(255,190,110,.1),rgba(28,11,46,.5))}.vm-hoy summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}.vm-hoy summary::-webkit-details-marker{display:none}.vm-hoy summary>span{font-size:1.6rem}.vm-hoy summary b{display:block}.vm-hoy summary small{color:var(--bruma);font-size:.82rem}
 @media (prefers-reduced-motion:reduce){.vm-vela i{animation:none}}
+.hd-sint{margin:14px 0;padding:14px;border-radius:16px;border:1px solid rgba(212,175,106,.45);background:radial-gradient(circle at 90% 0,rgba(212,175,106,.12),transparent 60%),rgba(0,0,0,.15)}
 /* v61: adviento, cierre y esferas */
 .nv-caja.con-esferas{position:relative;overflow:visible;padding-right:120px}.nv-esferas{position:absolute;top:0;right:0;width:130px;height:0;pointer-events:none}
 .nv-esferas span{position:absolute;top:0;width:2px;transform-origin:50% 0;animation:nvBalanceo var(--d) ease-in-out infinite;transform:scale(var(--s,1))}
@@ -9281,6 +9282,98 @@ document.addEventListener('click', e => {
     'adviento-dia-' + d + '-luz-guia', `🎁 Día ${d} de mi Calendario de Adviento en Mi Luz: ${ADV[d - 1][1]} ✨ · Luz Guía`, 'Adviento');
 });
 (function(){ const _c = advContenido; advContenido = function(d){ const h = _c(d); return h.replace(/<\/div>$/, `<p class="fila-comp" style="margin:10px 0 0"><button class="btn-sec comp" type="button" data-advshare="${d}">✨ Compartir mi sorpresa (video o imagen)</button></p></div>`); }; })();
+
+/* ───── v63: Diseño Humano más completo: por qué sos tu tipo, qué tan común es y qué tan firme es tu carta ───── */
+function hdCalc(jdN){
+  const pos = posTodas(jdN), meta = nrm2(pos.Sol - 88); let jd = jdN - 89;
+  for (let i = 0; i < 8; i++) { const d = ((longSolar(jd) - meta + 540) % 360) - 180; jd -= d / .98565; }
+  const per = hdActivaciones(pos), dis = hdActivaciones(posTodas(jd)), pu = new Set([...Object.values(per), ...Object.values(dis)].map(x => x.g));
+  const can = HD_CANALES.filter(c => pu.has(c[0]) && pu.has(c[2])), def = new Set(); can.forEach(c => { def.add(c[1]); def.add(c[3]); });
+  const ady = {}; can.forEach(c => { (ady[c[1]] = ady[c[1]] || []).push([c[3], c]); (ady[c[3]] = ady[c[3]] || []).push([c[1], c]); });
+  // camino de un motor a la garganta (con los canales que lo forman)
+  let camino = null;
+  for (const m of ['ego', 'plexo', 'raiz', 'sacro']) {
+    if (!def.has(m) || !def.has('garganta')) continue;
+    const prev = { [m]: null }, q = [m];
+    while (q.length) { const x = q.shift(); if (x === 'garganta') break; (ady[x] || []).forEach(([y, c]) => { if (!(y in prev)) { prev[y] = [x, c]; q.push(y); } }); }
+    if ('garganta' in prev) { const L = []; let x = 'garganta'; while (prev[x]) { L.unshift(prev[x][1]); x = prev[x][0]; } camino = { motor: m, canales: L }; break; }
+  }
+  const tipo = !def.size ? 'R' : def.has('sacro') ? (camino ? 'MG' : 'G') : camino ? 'M' : 'P';
+  const aut = tipo === 'R' ? 'lunar' : def.has('plexo') ? 'emocional' : def.has('sacro') ? 'sacral' : def.has('bazo') ? 'esplenica' : def.has('ego') ? 'ego' : def.has('g') ? 'self' : 'mental';
+  return { tipo, aut, perfil: per.Sol.l + '/' + dis.Sol.l, def, can, camino };
+}
+function hdFirmeza(){
+  const n = natal(); if (!n || !n.hora) return null;
+  const base = hdCalc(n.jd), cambios = [];
+  for (const h of [-2, -1, 1, 2]) { const x = hdCalc(n.jd + h / 24); if (x.tipo !== base.tipo || x.aut !== base.aut || x.perfil !== base.perfil) cambios.push(h); }
+  return { base, cambios };
+}
+const HD_CNOM = { cabeza: 'Cabeza', ajna: 'Ajna (mente)', garganta: 'Garganta', g: 'G (identidad)', ego: 'Corazón (Ego)', bazo: 'Bazo', plexo: 'Plexo Solar', sacro: 'Sacro', raiz: 'Raíz' };
+const HD_CNOM2 = { 13: 'El Pródigo' };
+const HD_CLARGO = {
+  '1-8': 'Es la energía de quien inspira siendo auténtico: tu manera única de hacer las cosas, mostrada al mundo, se vuelve ejemplo para otras personas.',
+  '2-14': 'Es la energía de quien sabe hacia dónde ir y tiene la fuerza para sostenerlo: los recursos aparecen cuando seguís tu dirección.',
+  '3-60': 'Es la energía de la innovación a pulsos: periodos de calma y, de golpe, cambios que transforman todo. La paciencia es tu aliada.',
+  '4-63': 'Es la energía de la mente lógica: dudás, preguntás y buscás patrones hasta encontrar la respuesta que tiene sentido.',
+  '5-15': 'Es la energía de los ritmos naturales: tenés tus propios tiempos y, cuando los respetás, todo fluye; también aceptás los ritmos ajenos.',
+  '6-59': 'Es la energía de la intimidad: rompés barreras y creás vínculos profundos, emocionales y fértiles con las personas.',
+  '7-31': 'Es la energía del liderazgo democrático: la gente te elige para guiar porque ves hacia dónde conviene ir.',
+  '9-52': 'Es la energía de la concentración: cuando algo te importa, podés quedarte quieta y enfocada hasta dominarlo.',
+  '10-20': 'Es la energía del despertar: comprometerte con ser fiel a vos, en el momento presente, inspira a las demás personas a hacer lo mismo.',
+  '10-34': 'Es la energía de la exploración: seguís tus propias convicciones con una fuerza enorme, aunque nadie más lo haga.',
+  '10-57': 'Es la energía de la forma perfeccionada: tu intuición te dice cómo cuidarte y sobrevivir, y amarte es tu mejor protección.',
+  '11-56': 'Es la energía de quien cuenta: transformás ideas y experiencias en historias que hacen pensar y emocionar.',
+  '12-22': 'Es la energía de la apertura emocional: cuando estás de buen ánimo, tu voz tiene un encanto que conmueve; en el momento justo, tus palabras transforman.',
+  '13-33': 'Es la energía de quien escucha, guarda las historias y, con el tiempo, las cuenta: tu memoria convierte las experiencias en sabiduría para otras personas.',
+  '16-48': 'Es la energía del talento que se vuelve maestría: con práctica y profundidad, lo que hacés se vuelve un arte.',
+  '17-62': 'Es la energía de la organización: tomás ideas y detalles y los ordenás en una explicación clara que todo el mundo entiende.',
+  '18-58': 'Es la energía del juicio: ves lo que puede mejorar y tenés la vitalidad para corregirlo. Tu don es perfeccionar, sin volverte crítica con vos.',
+  '19-49': 'Es la energía de la síntesis: sentís las necesidades de tu comunidad y sabés qué acuerdos hay que hacer o romper.',
+  '20-34': 'Es la energía del carisma: convertís la energía en acción inmediata y la gente lo nota. Estás hecha para estar ocupada en lo que te gusta.',
+  '20-57': 'Es la energía de la onda cerebral: tu intuición habla en el momento justo y con las palabras justas.',
+  '21-45': 'Es la energía del dinero y de quien administra: tenés talento para manejar recursos, liderar lo material y cuidar de tu gente.',
+  '23-43': 'Es la energía del genio: tenés ideas originales que pueden parecer raras al principio y que después cambian la forma de pensar.',
+  '24-61': 'Es la energía de la conciencia: tu mente vuelve una y otra vez a los grandes misterios hasta que aparece una revelación.',
+  '25-51': 'Es la energía de quien se anima primero: el coraje de lanzarte a lo desconocido y el "shock" que despierta a otras personas. Iniciás desde el corazón.',
+  '26-44': 'Es la energía de la transmisión: sabés vender, convencer y comunicar lo que vale, porque intuís lo que la gente necesita.',
+  '27-50': 'Es la energía de la preservación: cuidás, nutrís y protegés a quienes querés, y sostenés los valores de tu tribu.',
+  '28-38': 'Es la energía de la lucha con sentido: buscás un propósito por el que valga la pena dar pelea, y tu terquedad se vuelve fuerza.',
+  '29-46': 'Es la energía del descubrimiento: cuando decís que sí, vas hasta el final, y en el camino descubrís algo que nadie esperaba.',
+  '30-41': 'Es la energía del deseo y de las experiencias nuevas: soñás, imaginás y te lanzás a vivir lo que sentís.',
+  '32-54': 'Es la energía de la transformación: tenés ambición y el instinto para saber qué vale la pena y cómo hacerlo crecer.',
+  '34-57': 'Es la energía del poder arquetípico: respondés al instante, con fuerza y con instinto, sobre todo en las situaciones difíciles.',
+  '35-36': 'Es la energía de las experiencias: querés vivirlo todo, y cada experiencia (buena o mala) se vuelve sabiduría para compartir.',
+  '37-40': 'Es la energía de la comunidad: sostenés la familia, los acuerdos y el equilibrio entre dar y recibir.',
+  '39-55': 'Es la energía de la emoción creativa: tu ánimo va en olas, y de esa melancolía y esa alegría nace tu espíritu creativo.',
+  '42-53': 'Es la energía de la maduración: sabés empezar y terminar ciclos, y cada final te deja una experiencia para crecer.',
+  '47-64': 'Es la energía de la abstracción: tu mente le da sentido al pasado; las respuestas llegan de golpe, cuando dejás de buscarlas.'
+};
+function hdSintesisHTML(){
+  const H = hdDe(); if (!H) return '';
+  const F = hdFirmeza(), C = F ? F.base : hdCalc(natal().jd), T = HD_TIPOS[H.tipo], conM = { ego: 'tu corazón (voluntad)', plexo: 'tu plexo solar (emociones)', raiz: 'tu raíz (presión y adrenalina)', sacro: 'tu sacro (energía vital)' };
+  const defs = [...H.def].map(k => HD_CNOM[k]), abiertos = Object.keys(HD_CNOM).filter(k => !H.def.has(k)).map(k => HD_CNOM[k]);
+  let por = '';
+  if (H.tipo === 'M') por = `Tu Sacro está abierto (por eso tu tipo no es Generador), pero ${conM[C.camino.motor]}, que es un "motor", llega a tu Garganta a través ${C.camino.canales.map(c => `del canal ${c[0]}-${c[2]} (${c[4]})`).join(' y ')}. Esa conexión directa entre un motor y la garganta es lo que define al tipo Manifestador: tenés la energía para iniciar y concretar por tu cuenta, sin esperar a nadie.`;
+  else if (H.tipo === 'MG') por = `Tu Sacro está definido (energía vital propia) y además ${conM[C.camino.motor]} llega a tu Garganta a través ${C.camino.canales.map(c => `del canal ${c[0]}-${c[2]} (${c[4]})`).join(' y ')}. Por eso tu tipo es Generador Manifestante: respondés a la vida y en seguida lo convertís en acción.`;
+  else if (H.tipo === 'G') por = 'Tu Sacro está definido: tenés energía vital sostenible. Pero ningún motor llega directo a tu Garganta, por eso tu tipo es Generador: tu poder está en responder a lo que te enciende.';
+  else if (H.tipo === 'P') por = 'Tu Sacro está abierto y ningún motor llega a tu Garganta: tu energía no es para el trabajo físico constante, sino para ver, guiar y optimizar. Por eso tu tipo es Proyector: tu poder llega cuando te reconocen e invitan.';
+  else por = 'No tenés ningún centro definido: todo en vos es apertura. Por eso tu tipo es Reflector, el menos común de todos: reflejás la salud de tu entorno.';
+  const rar = T[2] <= 10 ? `Es uno de los tipos menos comunes: más o menos ${T[2]} de cada 100 personas.` : `Más o menos ${T[2]} de cada 100 personas comparten tu tipo.`;
+  let h = `<div class="hd-sint"><p class="sub" style="margin-top:0">✨ Por qué tu tipo es ${T[0]}</p><p>${por}</p>
+    <ul class="num-lista">
+      <li><b>${defs.length}</b><div><span>Centros definidos</span>${defs.join(', ') || 'ninguno'}. Son tu energía fija y confiable.</div></li>
+      <li><b>${abiertos.length}</b><div><span>Centros abiertos</span>${abiertos.join(', ') || 'ninguno'}. Ahí absorbés la energía de los demás y está tu mayor sabiduría.</div></li>
+      ${H.canales.map(c => `<li><b>${c[0]}-${c[2]}</b><div><span>Canal ${HD_CNOM2[c[0]] ? `"${c[4]}" o "${HD_CNOM2[c[0]]}"` : `"${c[4]}"`}</span>Une tu ${HD_CNOM[c[1]]} con tu ${HD_CNOM[c[3]]}. ${HD_CLARGO[c[0] + '-' + c[2]] || hdCap(c[5]) + '.'}</div></li>`).join('')}
+      <li><b>${T[2]}%</b><div><span>¿Qué tan común es tu tipo?</span>${rar} El reparto aproximado que da el sistema: Generadores y Generadores Manifestantes, cerca del 70%; Proyectores, alrededor del 20%; Manifestadores, entre el 8 y el 9%; Reflectores, cerca del 1%.</div></li>`;
+  if (F) h += `<li><b>${F.cambios.length ? '⚠️' : '✓'}</b><div><span>¿Qué tan firme es tu carta?</span>${F.cambios.length ? `Tu carta es sensible a la hora: si naciste ${F.cambios.some(x => x < 0) ? 'más temprano' : ''}${F.cambios.some(x => x < 0) && F.cambios.some(x => x > 0) ? ' o ' : ''}${F.cambios.some(x => x > 0) ? 'más tarde' : ''} de lo que figura (hasta ${Math.max(...F.cambios.map(Math.abs))} h), podría cambiar tu tipo, tu autoridad o tu perfil. Si podés, confirmá tu hora en la partida de nacimiento.` : 'Probamos tu carta moviendo tu hora de nacimiento hasta 2 horas antes y después, y tu tipo, tu autoridad y tu perfil no cambian: tu resultado es firme aunque la hora no sea exacta.'}</div></li>`;
+  return h + `</ul><p class="ag-ayuda">El Diseño Humano es un sistema de autoconocimiento (no una ciencia comprobada): tomalo como un mapa para conocerte, no como una etiqueta.</p></div>`;
+}
+(function(){
+  const _p = premHD;
+  premHD = function(){
+    let h = _p(); try { const x = hdSintesisHTML(); if (!x) return h; h = h.replace(/<p class="sub">Tus canales \(tus talentos fijos\)<\/p><ul class="num-lista">[\s\S]*?<\/ul>/, ''); const i = h.indexOf('<p class="sub">Tu tipo:'); return i > -1 ? h.slice(0, i) + x + h.slice(i) : h + x; } catch (e) { console.error(e); return h; }
+  };
+})();
 
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 cargar();
