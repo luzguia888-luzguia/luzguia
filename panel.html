@@ -3299,6 +3299,47 @@ const invConPago = a => !!a && num(a['Precio']) > 0 && num(a['Descuento']) >= nu
 const esInvitada = a => !!a && num(a['Precio']) > 0 && num(a['Descuento']) >= num(a['Precio']) && num(a['Total pagado']) <= 0 && a['Asistencia'] !== 'Canceló';
 function marcarInvitadas(){ H('Asistencias').forEach(a => { if (esInvitada(a)) a['Estado de pago'] = 'Invitada'; else if (invConPago(a)) a['Estado de pago'] = 'Invitada con pago'; }); }
 (function(){ const st = document.createElement('style'); st.textContent = '.estado.e-inv{background:rgba(185,138,230,.18);color:#d9c2f5;border:1px solid rgba(185,138,230,.45)}'; document.head.appendChild(st); })();
+
+/* v27: reponer stock sumando lo que compraste (sin tener que hacer la cuenta) */
+(function(){
+  const _v = V.reventa;
+  V.reventa = () => {
+    const h = _v();
+    try {
+      const box = document.createElement('div'); box.innerHTML = h;
+      box.querySelectorAll('button.vender[data-pre]').forEach(b => {
+        let pre = {}; try { pre = JSON.parse(b.dataset.pre); } catch (e) {}
+        const pr = H('Productos').find(p => p['Producto'] === pre['Producto']); if (!pr) return;
+        b.insertAdjacentHTML('afterend', ` <button class="btn-sec" type="button" title="Sumar las unidades que compraste" data-reponer="${pr._fila}">📦 Reponer</button>`);
+      });
+      return box.innerHTML;
+    } catch (e) { console.error(e); return h; }
+  };
+})();
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-reponer]'); if (!b) return;
+  const pr = H('Productos').find(p => String(p._fila) === b.dataset.reponer); if (!pr) return;
+  const compradas = num(pr['Unidades compradas']), stock = num(pr['Stock actual']), costo = num(pr['Costo de compra']);
+  modal('📦 Reponer ' + esc(pr['Producto']),
+    `<p class="ayuda" style="margin-top:0">Hoy tenés <b>${stock}</b> en stock. Poné solo las unidades que compraste ahora: la app las suma sola.</p>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label style="display:grid;gap:4px">¿Cuántas compraste?<input class="campo" id="rp-n" type="number" min="1" step="1" value="1"></label>
+     <label style="display:grid;gap:4px">Costo por unidad (si cambió)<input class="campo" id="rp-c" type="number" min="0" step="1" value="${costo || ''}"></label></div>
+     <p class="ayuda" id="rp-res">Vas a quedar con <b>${stock + 1}</b> en stock.</p>
+     <label class="ayuda" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="rp-gasto" checked> Después, cargar esta compra en Gastos (Compra para reventa)</label>`,
+    `<button class="btn-sec" type="button" onclick="$('modal').close()">Cancelar</button><button class="btn" type="button" id="rp-ok">Guardar</button>`);
+  const n = () => Math.max(0, Math.round(+$('rp-n').value || 0));
+  $('rp-n').oninput = () => { $('rp-res').innerHTML = `Vas a quedar con <b>${stock + n()}</b> en stock.`; };
+  $('rp-ok').onclick = async ev => {
+    const k = n(); if (!k) { toast('Poné cuántas unidades compraste', true); return; }
+    const c = Math.round(+$('rp-c').value || 0), gasto = $('rp-gasto').checked, datos = { 'Unidades compradas': compradas + k };
+    if (c && c !== costo) datos['Costo de compra'] = c;
+    ev.target.disabled = true;
+    try {
+      await guardarCambios('Productos', pr, datos, `📦 ${pr['Producto']}: +${k} (stock ${stock + k})`);
+      if (gasto) setTimeout(() => abrirForm('Gastos', null, { 'Destino (ID encuentro / GENERAL / REVENTA)': 'REVENTA', 'Ítem': pr['Producto'], 'Cantidad': k, 'Costo unitario': c || costo }), 300);
+    } catch (er) { toast(er.message, true); ev.target.disabled = false; }
+  };
+});
 </script>
 </body>
 </html>
