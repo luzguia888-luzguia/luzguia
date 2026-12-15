@@ -2004,7 +2004,7 @@ function prediccionesHTML(num){
   return `<h3>Tu ${new Date().getFullYear()} por ámbitos</h3><div class="num-caja"><p class="ag-ayuda" style="margin-top:0">Según tu año personal ${num.anio}: ${ANIO_PERS[num.anio]}</p><ul class="num-lista">
     ${[['💞', 'Amor', p.amor], ['💼', 'Trabajo', p.trab], ['💰', 'Dinero', p.plata], ['🌿', 'Bienestar', p.bien]].map(x => `<li><b>${x[0]}</b><div><span>${x[1]}</span>${x[2]}</div></li>`).join('')}</ul></div>`;
 }
-const faltaFecha = '<p class="vacio">Para calcular esto necesitamos tu fecha de nacimiento completa. Pasánosla y te lo activamos ✨</p>';
+const faltaFecha = '<p class="vacio">Para calcular esto necesitamos tu fecha de nacimiento completa. Cargala en la pestaña Hoy (tarda 10 segundos) y te lo activamos ✨</p>';
 function premVocacion(){
   const num = numerologia(P.diaMes, P.anioNac, P.nombreCompleto || P.nombre); if (!num.camino) return faltaFecha;
   const v = VOCACION[num.camino], mz = matrizDe(P.diaMes, P.anioNac);
@@ -2828,9 +2828,9 @@ function premDiario(){
 /* Pregunta del mes */
 function premPregunta(){
   const hoy = new Date(), mk = hoy.getFullYear() + '-' + (hoy.getMonth() + 1), ps = P.preguntas || [], delMes = ps.filter(x => x.mes === mk), esta = delMes.find(x => !x.respuesta), puede = delMes.length < 1 + (+P.preguntasExtra || 0);
-  let h = `<p class="intro">Una vez por mes podés hacernos una pregunta, y Belu o Mey te la responden con una tirada de tarot hecha para vos, <b>dentro de las 48 a 72 horas</b>. ¿Necesitás más? Podés pedir preguntas extra.</p>`;
+  let h = `<p class="intro">Una vez por mes podés hacernos una pregunta, y Belu te la responde con una tirada de tarot hecha para vos, <b>dentro de las 48 a 72 horas</b>. ¿Necesitás más? Podés pedir preguntas extra.</p>`;
   if (puede && !esta) h += `<div class="form-nac">${delMes.length ? '<p>✨ Tenés una pregunta extra habilitada.</p>' : ''}<label>Tu pregunta de ${MESES[hoy.getMonth()]}<textarea id="preg-txt" maxlength="400" placeholder="Por ejemplo: ¿Qué necesito saber sobre mi trabajo este mes?"></textarea></label><p class="ag-ayuda">Tip: las preguntas abiertas ("¿qué necesito saber…?", "¿cómo puedo…?") dan lecturas más ricas que las de sí o no.</p><button class="btn" type="button" data-pregunta>Enviar mi pregunta</button></div>`;
-  if (esta) h += `<div class="int-caja"><small>Tu pregunta de ${MESES[hoy.getMonth()]}</small><p>${esc(esta.pregunta)}</p><p class="ag-ayuda">✨ Belu y Mey están preparando tu tirada. Te llega dentro de las 48 a 72 horas, con un aviso al celular.</p></div>`;
+  if (esta) h += `<div class="int-caja"><small>Tu pregunta de ${MESES[hoy.getMonth()]}</small><p>${esc(esta.pregunta)}</p><p class="ag-ayuda">✨ Belu está preparando tu tirada. Te llega dentro de las 48 a 72 horas, con un aviso al celular.</p></div>`;
   if (!puede) h += P.pedidos.includes('Pregunta extra ' + mk) ? '<p class="hecho">✓ Pediste una pregunta extra. Te escribimos para coordinarla ✨</p>' : `<div class="prem-cta"><p class="ag-ayuda">Ya usaste tu pregunta de ${MESES[hoy.getMonth()]}. La próxima se habilita el 1 de ${MESES[(hoy.getMonth() + 1) % 12]}.</p><button class="btn-sec" type="button" data-preguntaextra>Quiero una pregunta extra</button></div>`;
   ps.filter(x => x.respuesta).slice().reverse().forEach(x => {
     const cs = String(x.cartas || '').split(',').map(s => +s).filter(Boolean);
@@ -3061,7 +3061,7 @@ function arcanosHTML(){
     h += `<section class="lectura">${constelacion('izq')}${constelacion('der')}<small>Tu arcano de nacimiento</small>
       <div class="carta con-img" role="img" aria-label="Carta ${esc(P.arcano.nombre)}"><img class="carta-foto" src="${cartaSrc(P.arcano.n)}" alt="" onerror="this.parentNode.classList.remove('con-img'); this.remove()"><div class="carta-in"><span class="romano">${romano(P.arcano.n)}</span><img class="simbolo" src="${document.querySelector('link[rel=icon]').href}" alt=""><span class="nombre">${esc(P.arcano.nombre)}</span></div></div>
       <p class="texto">${esc(P.arcano.texto)}</p>${verMas(P.arcano.n, 'nacimiento')}<p class="fila-comp"><button class="btn-sec comp" type="button" data-share="nacimiento">✨ Compartir mi arcano</button></p></section>`;
-  } else h += `<section class="lectura"><p class="texto">Todavía no tenemos tu fecha de nacimiento. Pasánosla y te calculamos tu arcano.</p></section>`;
+  } else h += `<section class="lectura"><p class="texto">Todavía no tenemos tu fecha de nacimiento. Cargala arriba de todo, en esta misma pestaña, y te calculamos tu arcano.</p></section>`;
   if (P.anual && P.anual.nombre) {
     h += `<section class="anual"><div class="mini con-img" aria-hidden="true"><img src="${cartaSrc(P.anual.n)}" alt="" onerror="this.parentNode.classList.remove('con-img'); this.remove()"><span>${romano(P.anual.n)}</span></div><div><small>La energía de tu ${esc(P.anio)}</small><h2>${esc(P.anual.nombre)}</h2><p>${esc(P.anual.texto)}</p></div></section>${verMas(P.anual.n, 'anual')}<p class="fila-comp"><button class="btn-sec comp" type="button" data-share="anio">✨ Compartir mi año</button></p>`;
   }
@@ -4545,7 +4545,7 @@ momentoHTML = function(){
     ${m ? `<div class="clima-mom"><b>${m[0]} ${m[1]}</b><p>${m[2]}</p><div class="fila-bt" style="justify-content:flex-start">${m[3].map(([t, v, txt], i) => `<button class="${i ? 'btn-sec' : 'btn'}" type="button" data-momento="${t}|${v}">${txt}</button>`).join('')}</div></div>` : ''}</section>`;
 };
 
-/* D. Pregúntale al Oráculo: tres cartas cruzadas con su carta natal, sus tránsitos y su numerología */
+/* D. Preguntale al Oráculo: tres cartas cruzadas con su carta natal, sus tránsitos y su numerología */
 const ORA_TEMAS = {
   trabajo: ['💼', 'Trabajo', [9, 5], ['MC', 'Sol', 'Saturno'], 'Saturno'],
   dinero: ['💰', 'Dinero', [1, 7], ['Júpiter', 'Venus'], 'Júpiter'],
@@ -4594,7 +4594,7 @@ function consultarOraculo(preg){
 }
 (function(){
   const i = PREMIUM_LISTA.findIndex(x => x[0] === 'pregunta');
-  PREMIUM_LISTA.splice(i, 0, ['oraculo', '🔮', 'Pregúntale al Oráculo', 'Preguntas puntuales respondidas con tres cartas cruzadas con tu carta natal, tus tránsitos y tus números.']);
+  PREMIUM_LISTA.splice(i, 0, ['oraculo', '🔮', 'Preguntale al Oráculo', 'Preguntas puntuales respondidas con tres cartas cruzadas con tu carta natal, tus tránsitos y tus números.']);
   PREM_FN.oraculo = () => oraculoHTML();
 })();
 
@@ -5626,7 +5626,7 @@ arcanosHTML = function(){ const h = _vosUX(); try { return reordenarVos(h); } ca
   const ren = { sinastria: ['Compatibilidad', 'Sinastría: cómo se combinan tu carta y la de otra persona.'], revolucion: ['Tu Revolución Solar', 'Tu año de cumpleaños a cumpleaños: la energía de tu año, cada área y tus fechas clave.'], diario: ['Intenciones lunares', 'Sembrá en Luna nueva y revisá en Luna llena cómo van.'], matriz: ['Tu Matriz del Destino', 'Tu mapa de vida con los 22 arcanos del tarot, y tu programa por edades.'], mes: ['Tu semana y tu mes', 'Qué se mueve en tu vida estos días y cuáles son tus mejores fechas.'] };
   PREMIUM_LISTA.forEach(x => { const r = ren[x[0]]; if (r) { x[2] = r[0]; x[3] = r[1]; } });
 })();
-const PREM_VENTA = {"natal": "Tu mapa completo: por qué sos como sos, tus dones, tus desafíos y lo que viniste a desarrollar, planeta por planeta.", "draconica": "La carta de tu alma: lo que traés de otras vidas, para qué viniste y cómo se mueve tu alma cada mes.", "revolucion": "Cómo viene tu año, de cumpleaños a cumpleaños: el tono general, cada área de tu vida, mes a mes y tus fechas clave.", "sinfonia": "Tu carta convertida en música: escuchá tu huella sonora completa y compartila en tus historias con sonido.", "mes": "Sabé qué se mueve en tu vida esta semana y este mes, y cuáles son tus mejores días para animarte.", "tirada": "Cada mes, Belu tira las cartas para toda la comunidad: qué energía trae, qué soltar y el consejo para atravesarlo.", "vocacion": "Para qué sos buena, ideas concretas para emprender, cómo te llega la plata y en qué meses te conviene moverte.", "amor": "Cómo amás, qué necesitás en una pareja, quién te complementa y dónde es más probable que conozcas a esa persona.", "sinastria": "Compará tu carta con la de tu pareja, una amistad o quien quieras: en qué fluyen y dónde chocan.", "oraculo": "¿Tenés una duda puntual? Preguntá y recibí tres cartas leídas junto con tu carta natal, tus tránsitos y tus números.", "pregunta": "Una vez por mes, Belu y Mey responden tu pregunta con una tirada de tarot hecha para vos. Te llega en 48 a 72 horas.", "diario": "En Luna nueva sembrás tus intenciones y en Luna llena revisás cómo van. Y tu diario en la agenda, con recordatorios.", "caminos": "Elegí abundancia, amor propio o soltar, y recorré 7 o 21 días con una práctica cortita por día, una pregunta y una afirmación.", "meditaciones": "Meditaciones guiadas grabadas por Belu y Mey para cada momento de tu vida.", "matriz": "Tu mapa de vida con los 22 arcanos: tu esencia, el dinero, el amor, tu linaje, tu propósito y qué te toca en cada etapa.", "chino": "Tu animal y tu elemento, cómo te va este año en cada área y lo que viene mes a mes.", "animal": "Cada Luna nueva te llega un animal guía distinto, con su medicina, su mensaje y una meditación para conectar con él."};
+const PREM_VENTA = {"natal": "Tu mapa completo: por qué sos como sos, tus dones, tus desafíos y lo que viniste a desarrollar, planeta por planeta.", "draconica": "La carta de tu alma: lo que traés de otras vidas, para qué viniste y cómo se mueve tu alma cada mes.", "revolucion": "Cómo viene tu año, de cumpleaños a cumpleaños: el tono general, cada área de tu vida, mes a mes y tus fechas clave.", "sinfonia": "Tu carta convertida en música: escuchá tu huella sonora completa y compartila en tus historias con sonido.", "mes": "Sabé qué se mueve en tu vida esta semana y este mes, y cuáles son tus mejores días para animarte.", "tirada": "Cada mes, Belu tira las cartas para toda la comunidad: qué energía trae, qué soltar y el consejo para atravesarlo.", "vocacion": "Para qué sos buena, ideas concretas para emprender, cómo te llega la plata y en qué meses te conviene moverte.", "amor": "Cómo amás, qué necesitás en una pareja, quién te complementa y dónde es más probable que conozcas a esa persona.", "sinastria": "Compará tu carta con la de tu pareja, una amistad o quien quieras: en qué fluyen y dónde chocan.", "oraculo": "¿Tenés una duda puntual? Preguntá y recibí tres cartas leídas junto con tu carta natal, tus tránsitos y tus números.", "pregunta": "Una vez por mes, Belu responde tu pregunta con una tirada de tarot hecha para vos. Te llega en 48 a 72 horas.", "diario": "En Luna nueva sembrás tus intenciones y en Luna llena revisás cómo van. Y tu diario en la agenda, con recordatorios.", "caminos": "Elegí abundancia, amor propio o soltar, y recorré 7 o 21 días con una práctica cortita por día, una pregunta y una afirmación.", "meditaciones": "Meditaciones guiadas grabadas por Belu y Mey para cada momento de tu vida.", "matriz": "Tu mapa de vida con los 22 arcanos: tu esencia, el dinero, el amor, tu linaje, tu propósito y qué te toca en cada etapa.", "chino": "Tu animal y tu elemento, cómo te va este año en cada área y lo que viene mes a mes.", "animal": "Cada Luna nueva te llega un animal guía distinto, con su medicina, su mensaje y una meditación para conectar con él."};
 const PREM_GRUPOS = [
   ['carta', '🌌', 'Tu carta', 'Quién sos según el cielo', ['natal', 'draconica', 'revolucion', 'sinfonia']],
   ['tiempo', '🗓️', 'Tu tiempo', 'Lo que viene para vos', ['mes', 'tirada', 'vocacion']],
@@ -9378,5 +9378,234 @@ function hdSintesisHTML(){
 document.querySelectorAll('img[data-logo]').forEach(i => i.src = document.querySelector('link[rel=icon]').href);
 cargar();
 </script>
+<!-- ═══════════════════════════════════════════════════════════════
+     ORDEN v1 · diciembre 2026
+     Una sola capa, al final de todo, que SOLO reordena y pliega lo que
+     las versiones anteriores ya dibujaron. No cambia cálculos ni datos.
+     Si algo falla acá, la app sigue mostrándose como antes.
+     ═══════════════════════════════════════════════════════════════ -->
+<style>
+/* Saludo compacto: personalizado pero chico */
+.saludo.v1{margin:14px 0 4px;text-align:center}
+.saludo.v1 .v1-kick{font-family:var(--serif);font-size:.95rem;letter-spacing:.32em;text-transform:uppercase;color:var(--bruma);margin:0}
+.saludo.v1 .v1-nom{display:block;font-family:var(--script);font-size:2.4rem;line-height:1.1;color:var(--luna);margin:2px 0 0}
+/* Temporada en un carrusel deslizable */
+.v1-temp{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.v1-temp::-webkit-scrollbar{display:none}
+.v1-temp > *{flex:0 0 88%;scroll-snap-align:center;margin:0 !important;box-sizing:border-box}
+.v1-puntos{text-align:center;font-size:.8rem;color:var(--bruma);margin:-2px 0 18px;opacity:.8}
+.v1-tt{margin:14px 0 4px}.v1-tt-t{font-size:.92rem;opacity:.85;margin:0 0 8px;text-align:center}
+/* Tarjeta del próximo encuentro en Hoy */
+.v1-enc{display:flex;gap:12px;align-items:center;width:100%;text-align:left;border:1px solid rgba(212,175,106,.55);background:linear-gradient(135deg,rgba(212,175,106,.14),rgba(91,42,134,.25));border-radius:16px;padding:14px 16px;margin:0 0 18px;color:inherit;font:inherit;cursor:pointer}
+.v1-enc span{font-size:1.6rem}.v1-enc small{display:block;letter-spacing:.14em;text-transform:uppercase;font-size:.72rem;color:var(--dorado,#D4AF6A)}
+.v1-enc b{display:block;font-size:1.05rem}.v1-enc p{margin:2px 0 0;font-size:.9rem;opacity:.85}
+/* Falta la fecha de nacimiento */
+.v1-fecha{border:1px solid rgba(212,175,106,.6);border-radius:16px;padding:16px;margin:0 0 18px;background:rgba(212,175,106,.08)}
+.v1-fecha h4{margin:4px 0 6px}.v1-fecha input{width:100%;margin:8px 0 10px;box-sizing:border-box}
+/* Vos: cada tradición plegada, con "qué es" */
+details.vf{border:1px solid rgba(185,138,230,.28);border-radius:16px;margin:0 0 12px;background:rgba(59,23,96,.25)}
+details.vf > summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;position:relative}
+details.vf > summary::-webkit-details-marker{display:none}
+details.vf > summary::after{content:'✦';position:absolute;right:16px;top:16px;color:var(--dorado,#D4AF6A);transition:transform .2s}
+details.vf[open] > summary::after{transform:rotate(45deg)}
+.vf-t{display:block;font-family:var(--serif);font-size:1.15rem;color:var(--luna)}
+.vf-r{display:block;color:var(--dorado,#D4AF6A);font-size:.95rem;margin-top:2px}
+.vf-q{display:block;font-size:.86rem;opacity:.78;margin-top:6px;line-height:1.4}
+details.vf > .vf-cuerpo{padding:0 12px 12px}
+details.vf > .vf-cuerpo > h3:first-child{display:none}
+.vos-ayuda{font-size:.88rem;opacity:.8;margin:0 0 14px;text-align:center}
+</style>
+<script>
+(function(){
+  'use strict';
+  /* Qué es cada tradición, en una línea y en criollo */
+  const QUE_ES = {
+    'vos-1quien': 'Cada letra de tu nombre tiene un número. Juntas cuentan cómo te ven y qué vibrás.',
+    'vos-4quien': 'Los números que salen de tu fecha de nacimiento: tu camino de vida y tus talentos.',
+    'vos-6quien': 'Un mapa de tus 8 fortalezas, calculado con tus números.',
+    'ser': 'Un juego: qué criatura mágica serías según tu carta.',
+    'vos-10quien': 'La astrología coreana: lee tu energía con los cinco elementos (agua, fuego, tierra, metal y madera).',
+    'vos-12quien': 'Un mapa de cómo funciona tu energía: cómo decidís, trabajás y te vinculás mejor.',
+    'vos-14quien': 'Tu firma en el calendario maya de 13 lunas: un sello y un tono que hablan de tu misión.',
+    'vos-16quien': 'Según la Cábala, 72 ángeles acompañan el año. Este es el de tus días de nacimiento.',
+    'vos-18quien': 'El Feng Shui personal: tus direcciones de buena energía para tu casa y tu trabajo.',
+    'vos-20quien': 'La astrología de la India: la mansión de la Luna el día en que naciste.',
+    'vos-22quien': 'Los celtas asociaban cada luna del año a un árbol sagrado. Este es tu guardián.',
+    'vos-24quien': 'Tu deseo y tu forma de vivir la intimidad según tu carta (+18).',
+    'vos-26quien': 'El animal del horóscopo chino de tu año: tu energía instintiva.'
+  };
+  /* El resultado de cada una, en una línea (sale de lo que ya calculó la app) */
+  const junta = (...a) => a.filter(Boolean).join(' · ');
+  const RESULTADO = {
+    'vos-1quien': q => q('.nombre-tema b'),
+    'vos-4quien': q => junta(q('b') && 'Camino de vida ' + q('b'), q('h4')),
+    'ser': q => q('h4'),
+    'vos-10quien': q => junta(q('.sj-tit small'), q('.sj-tit b')),
+    'vos-12quien': q => q('.hd-tit b'),
+    'vos-14quien': q => junta(q('.kin-tit b'), q('.kin-tit small').split(' · ')[0]),
+    'vos-16quien': q => junta(q('.angel-tit b'), q('.angel-tit small').split(' · ')[0]),
+    'vos-18quien': q => junta(q('.kua-tit small').split(' · ')[0], q('.kua-tit b')),
+    'vos-20quien': q => q('.kin-tit b'),
+    'vos-22quien': q => q('.kin-tit b'),
+    'vos-26quien': q => q('h4')
+  };
+  const txt = el => el ? el.textContent.replace(/\s+/g, ' ').trim() : '';
+  const h3De = (tab, re) => [...tab.children].find(c => c.tagName === 'H3' && re.test(txt(c)));
+  const sinFecha = () => !(P && P.diaMes && P.anioNac);
+
+  function saludo(){
+    const s = document.querySelector('#portal .saludo'); if (!s || s.classList.contains('v1')) return;
+    s.classList.add('v1');
+    s.innerHTML = '<p class="v1-kick">Mi Luz</p><span class="v1-nom">' + esc(P.nombre || '') + '</span>';
+  }
+
+  function tarjetaFecha(){
+    return '<section class="v1-fecha"><small>Antes de empezar ✦</small><h4>Nos falta tu fecha de nacimiento</h4>'
+      + '<p>Casi todo Mi Luz se calcula con ella: tu arcano, tu energía de cada día y tus lecturas.</p>'
+      + '<input type="date" id="v1-fecha" class="campo-codigo" max="' + new Date().toISOString().slice(0, 10) + '" aria-label="Tu fecha de nacimiento">'
+      + '<button class="btn" type="button" data-v1fecha>Guardar mi fecha</button></section>';
+  }
+
+  function tarjetaEncuentro(){
+    const e = (P.encuentros || [])[0]; if (!e) return null;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'v1-enc'; b.dataset.irtab = 'novedades';
+    const lug = e.inscripta ? 'Ya tenés tu lugar ✓' : (e.lugares ? 'Quedan ' + e.lugares + ' lugares' : '');
+    b.innerHTML = '<span>🕯️</span><div><small>Próximo encuentro</small><b>' + esc(e.nombre || 'Encuentro') + '</b><p>' + esc(e.fecha || '') + (e.hora ? ' · ' + esc(e.hora) + ' hs' : '') + (lug ? ' · ' + lug : '') + '</p></div>';
+    return b;
+  }
+
+  function ordenarHoy(tab){
+    const ch = [...tab.children];
+    const quitar = [], conocidos = new Set();
+    const tomar = el => { if (el) conocidos.add(el); return el; };
+    const hEnergia = tomar(h3De(tab, /^Tu energía de hoy$/i));
+    const clima = tomar(tab.querySelector(':scope > .clima'));
+    const sintesis = tomar(tab.querySelector(':scope > .energia-hoy'));
+    const hTirada = tomar(h3De(tab, /tirada de hoy|carta del día/i));
+    const tirada = tomar(tab.querySelector(':scope > .tirada'));
+    const hCalma = tomar(h3De(tab, /calma/i));
+    const calma = tomar(tab.querySelector(':scope > .calma-tiles'));
+    const racha = tomar(tab.querySelector(':scope > .racha'));
+    const pasos = tomar(tab.querySelector(':scope > .pasos'));
+    const mas = tomar(tab.querySelector(':scope > .mas-hoy'));
+    const temporada = ['.nv-caja', '.adv', '.cierre', '.para-vos'].map(s => tomar(tab.querySelector(':scope > ' + s))).filter(Boolean);
+    tab.querySelectorAll(':scope > .kin-hoy, :scope > .glosario').forEach(el => { conocidos.add(el); quitar.push(el); });
+    // Lo que no conocemos (cumpleaños, pase del encuentro, "¿pudiste reservar?"…) es urgente: va arriba
+    const urgentes = ch.filter(c => !conocidos.has(c));
+    if (hTirada) hTirada.textContent = 'Tu carta del día';
+    // El candado de Premium que estaba escondido en "Más para hoy" sube debajo de tu energía
+    let gancho = null;
+    if (!P.premium && mas) { const g = mas.querySelector('.prem-gratis.bloq'); if (g) gancho = g; }
+    // Las tiradas temáticas (de lo más usado según el panel) salen de "Más para hoy" y van debajo de la carta del día
+    let temas = null;
+    const chips = mas && mas.querySelector('.tt-chips');
+    if (chips) {
+      temas = document.createElement('div'); temas.className = 'v1-tt';
+      const hh = [...mas.querySelectorAll('h4.mas-h')].find(x => /tiradas para hoy/i.test(txt(x)));
+      const az = mas.querySelector('.tt-azar');
+      temas.innerHTML = '<p class="v1-tt-t">¿Necesitás algo más puntual? Elegí una tirada:</p>';
+      temas.appendChild(chips); if (hh) hh.remove(); if (az) az.remove();
+    }
+    let carrusel = null;
+    if (temporada.length) {
+      carrusel = document.createDocumentFragment();
+      const h = document.createElement('h3'); h.textContent = 'Temporada de fiestas';
+      const box = document.createElement('div'); box.className = 'v1-temp'; temporada.forEach(t => box.appendChild(t));
+      const pts = document.createElement('p'); pts.className = 'v1-puntos'; pts.textContent = 'Deslizá para ver más ›';
+      carrusel.append(h, box, temporada.length > 1 ? pts : '');
+    }
+    quitar.forEach(el => el.remove());
+    const orden = [];
+    if (sinFecha()) { const d = document.createElement('div'); d.innerHTML = tarjetaFecha(); orden.push(d.firstChild); }
+    orden.push(...urgentes, tarjetaEncuentro(), hEnergia, clima, sintesis, gancho, hTirada, tirada, temas, hCalma, calma, carrusel, racha, pasos, mas);
+    orden.filter(Boolean).forEach(el => tab.appendChild(el));
+  }
+
+  function plegarVos(tab){
+    const nota = tab.querySelector(':scope > .gratis-nota');
+    if (nota) { nota.className = 'vos-ayuda'; nota.textContent = 'Tocá cada tradición para ver tu lectura. Lo que tiene 🔒 se abre con Premium.'; }
+    if (sinFecha()) { const d = document.createElement('div'); d.innerHTML = tarjetaFecha(); tab.insertBefore(d.firstChild, tab.firstChild); }
+    const grupos = [...tab.querySelectorAll(':scope > .vos-grupo')];
+    const fin = grupos[1] || null; // de "Quién sos" hasta "Tu año"
+    let el = grupos[0] ? grupos[0].nextElementSibling : null;
+    const bloques = [];
+    while (el && el !== fin) {
+      if (el.tagName === 'H3' && el.id && QUE_ES[el.id]) {
+        const b = { h: el, cuerpo: [] }; let s = el.nextElementSibling;
+        while (s && s !== fin && s.tagName !== 'H3') { b.cuerpo.push(s); s = s.nextElementSibling; }
+        bloques.push(b); el = s;
+      } else el = el.nextElementSibling;
+    }
+    bloques.forEach(({ h, cuerpo }) => {
+      const d = document.createElement('details'); d.className = 'vf'; d.id = h.id; h.removeAttribute('id');
+      const caja = document.createElement('div'); cuerpo.forEach(x => caja.appendChild(x.cloneNode(true)));
+      let res = ''; try { res = (RESULTADO[d.id] || (() => ''))(sel => txt(caja.querySelector(sel))); } catch (x) {}
+      if (res.length > 44) res = res.slice(0, 42) + '…';
+      const sm = document.createElement('summary');
+      sm.innerHTML = '<span class="vf-t">' + esc(txt(h)) + '</span>' + (res ? '<span class="vf-r">' + esc(res) + '</span>' : '') + '<span class="vf-q">' + esc(QUE_ES[d.id]) + '</span>';
+      const c = document.createElement('div'); c.className = 'vf-cuerpo';
+      h.parentNode.insertBefore(d, h); d.append(sm, c); c.append(h, ...cuerpo);
+      d.addEventListener('toggle', () => { if (d.open) try { evento('Sección', 'Vos: ' + txt(h)); } catch (x) {} });
+    });
+    // "Tu año en capas" vuelve dentro de "Tu año"; el Diccionario queda al final de Vos
+    const capas = h3De(tab, /año en capas/i), compartir = grupos[2];
+    if (capas && compartir) { const caja = capas.nextElementSibling; tab.insertBefore(capas, compartir); if (caja && caja.tagName !== 'H3') tab.insertBefore(caja, compartir); }
+    const glos = tab.querySelector(':scope > .glosario'); if (glos) tab.appendChild(glos);
+  }
+
+  function ordenarLuzGuia(tab){
+    const hNov = h3De(tab, /^Novedades$/i), car = tab.querySelector(':scope > #carrusel');
+    if (hNov && car) { tab.appendChild(hNov); tab.appendChild(car); hNov.textContent = 'Seguinos'; }
+    // Tienda: se oculta mientras no haya productos
+    if (!(P.productos || []).length) {
+      const hProd = tab.querySelector(':scope > #productos');
+      if (hProd) { const ocultar = [hProd]; let s = hProd.nextElementSibling; while (s && s.tagName !== 'H3') { ocultar.push(s); s = s.nextElementSibling; } ocultar.forEach(x => x.style.display = 'none'); }
+    }
+  }
+
+  function ordenarPremium(tab){
+    if (P.premium) tab.querySelectorAll('.prem-gratis').forEach(b => b.remove());
+    // No vendemos lo que todavía no existe: las meditaciones aparecen solas cuando se cargan en "Contenido Premium"
+    const hayMedit = (P.contenido || []).some(c => /medit/i.test(c.tipo || ''));
+    if (!hayMedit) tab.querySelectorAll('li').forEach(li => { if (li.querySelector('.pg-pronto') || /^Meditaciones/i.test(txt(li.querySelector('b')))) li.remove(); });
+  }
+
+  function ordenV1(){
+    if (typeof P === 'undefined' || !P) return;
+    saludo();
+    document.querySelectorAll('#portal > section.tab').forEach(t => {
+      const k = t.dataset.tab;
+      if (k === 'hoy') ordenarHoy(t);
+      else if (k === 'arcanos') plegarVos(t);
+      else if (k === 'novedades') ordenarLuzGuia(t);
+      else if (k === 'premium') ordenarPremium(t);
+      if (k === 'agenda' || k === 'novedades' || k === 'premium') t.querySelectorAll(':scope > .glosario').forEach(g => g.remove());
+    });
+  }
+
+  // Los chips de Vos abren la tradición antes de ir hasta ella
+  document.addEventListener('click', e => {
+    const c = e.target.closest && e.target.closest('[data-vosir]'); if (!c) return;
+    const d = document.getElementById(c.dataset.vosir); if (d && d.tagName === 'DETAILS') d.open = true;
+  }, true);
+
+  // Guardar la fecha de nacimiento desde la app
+  document.addEventListener('click', async e => {
+    const b = e.target.closest && e.target.closest('[data-v1fecha]'); if (!b) return;
+    const i = document.getElementById('v1-fecha'), v = i && i.value;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(v || '')) { i && i.focus(); return; }
+    b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const r = await fetch(API, { method: 'POST', body: JSON.stringify({ accion: 'perfil', codigo: CODIGO, fechaNac: v }) });
+      const d = await r.json(); if (!d.ok) throw new Error(d.error || '');
+      b.textContent = '✨ ¡Listo! Calculando tu carta…'; try { localStorage.removeItem(CACHE_P); } catch (x) {} setTimeout(() => location.reload(), 900);
+    } catch (x) { b.disabled = false; b.textContent = 'Guardar mi fecha'; b.insertAdjacentHTML('afterend', '<p class="ag-ayuda">No se pudo guardar. ' + esc(x.message || 'Probá de nuevo en un momento.') + '</p>'); }
+  });
+
+  const _p = pintar;
+  pintar = function(){ const r = _p.apply(this, arguments); try { ordenV1(); } catch (x) { console.error('orden v1', x); } return r; };
+})();
+</script>
+
 </body>
 </html>
